@@ -20,7 +20,7 @@ class Runner
      * Create a new runner.
      */
     public function __construct(
-        protected Container $container
+        protected Container|Closure $container
     ) {}
 
     /**
@@ -35,10 +35,18 @@ class Runner
         if (isset($this->fakes[$class])) {
             $runnable = $this->fakes[$class];
         } elseif (is_string($runnable)) {
-            $runnable = $this->container->make($runnable);
+            $runnable = $this->container()->make($runnable);
         }
 
         return $runnable->handle(...$arguments);
+    }
+
+    /**
+     * Resolve the container for the current operation.
+     */
+    protected function container(): Container
+    {
+        return $this->container instanceof Closure ? ($this->container)() : $this->container;
     }
 
     /**
@@ -61,7 +69,7 @@ class Runner
             $expectation->andReturn($result);
         }
 
-        $this->container->bind($runnable, fn () => $fake);
+        $this->container()->bind($runnable, fn () => $fake);
 
         return $this->fakes[$runnable] = $fake;
     }

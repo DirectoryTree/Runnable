@@ -2,6 +2,7 @@
 
 namespace DirectoryTree\Runnable;
 
+use Illuminate\Container\Container;
 use Illuminate\Support\ServiceProvider;
 
 class RunnableServiceProvider extends ServiceProvider
@@ -11,6 +12,6 @@ class RunnableServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        $this->app->singleton(Runner::class, fn ($app) => new Runner($app));
+        $this->app->singleton(Runner::class, static fn () => new Runner(Container::getInstance(...)));
     }
 }
