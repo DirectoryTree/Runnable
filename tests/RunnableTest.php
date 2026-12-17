@@ -222,3 +222,19 @@ it('keeps instance fakes isolated to their runner', function () {
     expect(run(new CanAcceptOrders))->toBeFalse()
         ->and($runner->execute(new CanAcceptOrders))->toBeTrue();
 });
+
+it('resolves dependencies from the current application when the runner is shared', function () {
+    $app = app();
+    $runner = $app->make(Runner::class);
+
+    $current = clone $app;
+    $current->instance(CalculateOrderTotal::class, new CalculateOrderTotal(0.05));
+
+    Container::setInstance($current);
+
+    try {
+        expect($runner->execute(CalculateOrderTotal::class, 10000))->toBe(10500);
+    } finally {
+        Container::setInstance($app);
+    }
+});
